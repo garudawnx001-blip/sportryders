@@ -1,0 +1,12 @@
+(() => { const { $, $$, sess, setBib } = SR, f = $('#hero-form'), b = $('#hero-bib'), n = $('#hero-name');
+const cat = () => f.cat.value;
+const paint = () => { setBib(b, { cat: cat(), num: cat(), name: n.value.trim() || 'Your name' }); $('[data-cat]').textContent = cat(); };
+f.addEventListener('change', paint); n.addEventListener('input', () => { sess.set('name', n.value.trim()); paint(); });
+n.addEventListener('keydown', e => { if (e.key === 'Enter') f.requestSubmit(); });
+f.addEventListener('submit', e => { e.preventDefault(); location.href = `register?e=vigilathon-2027&c=${cat()}`; });
+n.value = n.value || sess.get('name', ''); paint(); addEventListener('pageshow', paint);
+const S = JSON.parse($('#stages').textContent), tabs = $$('.track button'), track = $('.track');
+const go = (i, focus) => { const s = S[i], me = n.value.trim(); tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; t.classList.toggle('done', j < i); }); track.style.setProperty('--p', i / 8);
+  $('#stage').innerHTML = `<h3>${i + 1}. ${s[1]}</h3><p>${s[2]}</p>`; $('#stage').setAttribute('aria-labelledby', 'st' + i); setBib($('#stage-bib'), { cat: '5K', num: s[3], name: me || s[4] }); $('#stage-l').textContent = s[5]; const r = $('#stage-r'); r.textContent = s[6]; r.className = 'tag ' + (i < 2 ? 'wait' : 'ok'); if (focus) tabs[i].focus(); };
+tabs.forEach((t, i) => { t.onclick = () => go(i); t.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); go((i + k + 9) % 9, true); } }; }); go(0);
+})();

@@ -1,0 +1,1 @@
+(() => { const { $$ } = SR, b = $$('#types button'); b.forEach(x => x.onclick = () => { b.forEach(y => { y.classList.toggle('line', y !== x); y.setAttribute('aria-pressed', y === x); }); $$('.goods .good').forEach(g => g.hidden = x.dataset.type !== 'All' && g.dataset.type !== x.dataset.type); }); })();
