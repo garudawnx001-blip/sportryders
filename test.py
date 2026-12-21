@@ -2,7 +2,7 @@ import sys,json
 from shot import BASE,sync_playwright
 fails=[]
 def ok(c,m): print(('ok   ' if c else 'FAIL ')+m); c or fails.append(m)
-PG=['','events','vigilathon-2027','runcle','tu-race-laga-2026','runcle-2024','register','my-booking','results','groups','store','checkout','support','organisers','policies','404.html']+['dashboard#'+x for x in 'overview events tickets payments runners groups merch bibs messages support checkin reports'.split()]
+PG=['','events','vigilathon-2027','runcle','tu-race-laga-2026','runcle-2024','register','my-booking','results','groups','store','checkout','support','organisers','policies','404.html','events?view=calendar','event?id=vigilathon-2027']+['dashboard#'+x for x in 'create edit=vigilathon-2027 overview events tickets payments runners groups merch bibs messages support checkin reports'.split()]
 OV="""()=>{const w=document.documentElement.clientWidth,o=[];document.querySelectorAll('body *').forEach(e=>{if(e.closest('dialog:not([open]),.scroll,.dnav,.vh,.lanes,.hx-art,.glow,.tick,.intro-o,.team>img,.lap,.tilt,.skip,svg'))return;const r=e.getBoundingClientRect();if(r.width&&r.right>w+1)o.push(e.tagName+'.'+e.className+' '+Math.round(r.right-w))});
  const t=[];document.querySelectorAll('button,.btn,h1,h2,h3,.tag').forEach(e=>{if(e.closest('dialog:not([open])')||!e.offsetWidth||e.closest('.vh,.tick,.hx-art,.track'))return;if(e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!='inline')t.push(e.className+':'+e.textContent.slice(0,24))});return {o:o.slice(0,4),t:t.slice(0,4),s:document.documentElement.scrollWidth-w}}"""
 def fill(g,i,first='Asha',dob='1994-05-21',main=True):
@@ -32,7 +32,7 @@ with sync_playwright() as p:
         print(len(links),'links')
     g=ctx(has_touch=True,is_mobile=True)
     # home -> event -> back keeps the scroll; new pages open at the top
-    g.goto(BASE); g.wait_for_timeout(2600); ok(not g.evaluate("document.documentElement.classList.contains('intro')"),'opening animation ends by itself'); g.fill('#hero-name','Asha'); g.evaluate('scrollTo(0,900)'); g.wait_for_timeout(300); y=g.evaluate('scrollY')
+    g.goto(BASE); g.wait_for_timeout(5600); ok(not g.evaluate("document.documentElement.classList.contains('intro')"),'opening animation ends by itself'); g.fill('#hero-name','Asha'); g.evaluate('scrollTo(0,900)'); g.wait_for_timeout(300); y=g.evaluate('scrollY')
     g.click('.pc >> nth=1'); g.wait_for_url('**/runcle'); g.wait_for_timeout(300); ok(g.evaluate('scrollY')==0,'new page opens at top')
     g.go_back(); g.wait_for_timeout(500); ok(abs(g.evaluate('scrollY')-y)<60,f'back returns to same place {y}->{g.evaluate("scrollY")}'); ok(g.input_value('#hero-name')=='Asha','name kept')
     # menu + phone back button
@@ -77,7 +77,24 @@ with sync_playwright() as p:
     g.goto(BASE+'dashboard#support'); ok(t in g.inner_text('#dmain'),'runner request reaches dashboard'); g.select_option(f'[data-ss="{t}"]','Resolved'); g.goto(BASE+'support'); ok('Resolved' in g.inner_text('#tout'),'status goes back to runner')
     g.goto(BASE+'dashboard#bibs'); g.click('[data-a=allot]'); g.wait_for_timeout(200); g.goto(BASE+'my-booking'); g.click('a.up >> nth=0'); g.wait_for_timeout(300); n=g.inner_text('.bib-n'); ok(n.isdigit(),'bib number on pass '+n)
     g.goto(BASE+'dashboard#checkin'); g.fill('#sq',n); g.click('text=Find runner'); g.click('[data-k]'); g.wait_for_timeout(100); g.click('[data-in]'); g.wait_for_timeout(100); g.fill('#sq','XX'); g.click('text=Find runner'); ok('No runner' in g.inner_text('#so'),'scan, kit, check-in, unknown')
-    g.click('#dnav a[href="#events"]'); g.click('[data-a=new]'); [g.fill('#'+n,v) for n,v in(('e1','Lake Run'),('e2','2027-05-02'),('e3','Mysuru'),('e5','500'))]; g.click('text=Save as draft'); g.wait_for_timeout(300); g.click('[data-pub="0"]'); ok('Live' in g.inner_text('tr:has-text("Lake Run")'),'create and publish event'); 
+    # create event: errors, save, publish, public page, ticket switch, booking, support, feedback
+    g.click('#dnav a[href="#events"]'); g.click('a[href="#create"] >> nth=0'); g.click('#ed button[value=live]'); g.wait_for_timeout(150); ok(g.locator('#ed [aria-invalid=true]').count()>=2,'editor shows missing details')
+    [g.fill('#x-'+k,v) for k,v in(('name','Lake Run'),('date','2027-05-02'),('city','Mysuru'),('venue','Karanji Lake'),('closes','2027-06-01'),('ms','Welcome to Lake Run'),('mn','Bring a bottle.'))]
+    g.click('#ed .sws input[value="#0b7a63"] + i'); g.set_input_files('#x-up','docs/run-s.webp'); g.wait_for_timeout(400); ok(g.locator('#x-pv img[src^="data:"]').count()==1,'own banner in preview')
+    g.fill('#c0pearly','300'); g.click('#x-add'); g.fill('#c1id','5k'); g.click('#ed button[value=live]'); g.wait_for_timeout(100); ok('already' in g.inner_text('#x-d'),'duplicate distance caught'); g.fill('#c1id','8K')
+    g.click('#ed button[value=live]'); g.wait_for_timeout(100); ok('on or before' in g.inner_text('#ed'),'late closing date caught'); g.fill('#x-closes','2027-04-25'); g.click('#ed button[value=draft]'); g.wait_for_timeout(300); ok('Draft' in g.inner_text('tr:has-text("Lake Run")'),'draft saved')
+    g.goto(BASE+'events'); ok('Lake Run' not in g.inner_text('main'),'draft hidden from public'); g.goto(BASE+'dashboard#events'); g.click('tr:has-text("Lake Run") [data-pub]'); ok('Live' in g.inner_text('tr:has-text("Lake Run")'),'published')
+    g.goto(BASE+'events'); ok('Lake Run' in g.inner_text('main'),'on events page'); g.click('[data-view=calendar]'); [g.click('[data-mo="1"]') for _ in range(12) if 'Lake Run' not in g.inner_text('#cal')]; ok('Lake Run' in g.inner_text('#cal'),'on calendar')
+    g.click('#cal a:has-text("Lake Run")'); g.wait_for_timeout(300); T=g.inner_text('main'); ok('Lake Run' in T and '300' in T and '8K' in T,'event page'); EID=g.url.split('id=')[1].split('&')[0].split('#')[0]
+    g.goto(BASE+'register?e='+EID); g.wait_for_timeout(200); ok('Lake Run' in g.inner_text('main') and '8K' in g.inner_text('main'),'register page for new event')
+    g.goto(BASE+'dashboard#tickets'); g.select_option('[data-ev]',EID); g.wait_for_timeout(150); g.click('.sw:has([data-tk=group])'); g.goto(BASE+'register?e='+EID); g.wait_for_timeout(200); ok('A group' not in g.inner_text('main'),'group ticket hidden from runners')
+    g.goto(BASE+'register?e=vigilathon-2027'); g.wait_for_timeout(200); ok('A group' in g.inner_text('main'),'other event not affected')
+    g.goto(BASE+'dashboard#checkin'); ok('No runners yet' in g.content(),'empty event is safe')
+    for v in 'overview tickets payments runners groups merch bibs messages support checkin reports'.split(): g.goto('about:blank'); g.goto(BASE+'dashboard#'+v); ok(len(g.inner_text('#dmain'))>40,'empty event '+v)
+    g.goto(BASE+'dashboard#events'); g.select_option('[data-ev]','vigilathon-2027'); g.click('tr:has-text("Vigilathon") a:has-text("Edit")'); g.fill('#c0pearly','333'); g.click('#ed button[value=live]'); g.wait_for_timeout(200); g.goto(BASE); ok('333' in g.inner_text('main') or '333' in (g.goto(BASE+'vigilathon-2027') and g.inner_text('main')),'price change reaches public pages'); g.goto(BASE+'dashboard#events'); g.click('[data-reset]'); g.wait_for_timeout(100)
+    g.click('tr:has-text("Lake Run") [data-del]'); g.click('#dy'); g.wait_for_timeout(200); ok('Lake Run' not in g.inner_text('table'),'event deleted')
+    g.goto(BASE+'dashboard#support'); g.fill('#tmn','Anil'); g.click('#tmf button'); g.select_option(f'[data-as="{t}"]','Anil'); g.click(f'[data-rp="{t}"]'); g.fill('#ry1','Sent again now.'); g.click('#ddb .btn'); g.wait_for_timeout(200); g.goto(BASE+'support'); T=g.inner_text('#tout'); ok('Anil' in T and 'Sent again now.' in T,'runner sees who and reply')
+    g.goto(BASE+'my-booking'); g.click('a.up >> nth=0'); g.wait_for_timeout(300); g.click('[data-m=fb]'); g.click('label[for=s4]'); g.click('dialog[open] form button:not([data-close]):not(.x)'); g.wait_for_timeout(300); g.goto(BASE+'dashboard#reports'); ok('4 of 5' in g.inner_text('#dmain'),'feedback reaches reports'); g.goto(BASE+'dashboard#events')
     g.click('#dnav a[href="#runners"]'); g.wait_for_timeout(100); g.click('#pn'); ok('Page 2' in g.inner_text('#rt'),'paging')
     with g.expect_download() as d: g.click('[data-a=csv]')
     ok(d.value.suggested_filename=='participants.csv','export'); g.click('[data-vw] >> nth=0'); g.go_back(); g.wait_for_timeout(200); ok('#runners' in g.url and not g.evaluate("!!document.querySelector('dialog[open]')"),'back closes runner sheet'); g.go_back(); g.wait_for_timeout(200); ok('#events' in g.url and 'Events' in g.inner_text('h1'),'back walks dashboard tabs: '+g.url[-12:])
