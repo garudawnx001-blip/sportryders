@@ -1,5 +1,6 @@
 /* Opening: the name appears with its Y missing and a finish ribbon stretched across the gap. A runner comes from
-   far away, breaks the ribbon with his chest in slow motion, throws both arms up and is the missing Y. Tap to skip. */
+   far away, breaks the ribbon with his chest in slow motion, comes right up to us with both arms raised,
+   and settles back into the gap as the missing Y. Tap to skip. */
 (() => { const html = document.documentElement, o = document.getElementById('intro'), ended = () => { html.classList.remove('intro'); html.classList.add('go'); };
 if (!html.classList.contains('intro')) { html.classList.add('go'); return; }
 const box = o.querySelector('.il'), svg = box.querySelector('svg'), L = [...svg.querySelectorAll('.lt path')], Y = L[6], dot = svg.querySelector('.hd');
@@ -7,8 +8,8 @@ const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.classNa
 const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
 const cl = v => Math.max(0, Math.min(1, v)), mx = (a, b, k) => a + (b - a) * k, io = u => u * u * (3 - 2 * u), back = u => 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
 const R = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, K = R.width / vb.width, CX = 852.4, SK = Math.tan(11 * Math.PI / 180), X0 = (CX - vb.x) * K, Y0 = (100 - vb.y) * K;
-/* far: how many times further away he starts; ZOOM: how close the camera gets to the gap */
-const FAR = 8, ZOOM = W < 700 ? 5.2 : 3.6, GO = 560, RUN = 1450, T0 = GO + RUN, UP = 380, BE = 300, T1 = T0 + UP + 60, T2 = T1 + BE, END = T2 + 800;
+/* the name never moves; he does. FAR: how much smaller he starts. HERO: how large he gets in front of the name before he settles in as the Y */
+const FAR = 11, HERO = W < 700 ? 5.2 : 3.5, GO = 1250, RUN = 2150, T0 = GO + RUN, NEAR = 760, T1 = T0 + 900, BE = 420, TS = T1 + BE + 320, SET = 760, T2 = TS + SET, END = T2 + 820;
 function man(px, py, s, t, k, m, hop) { x.save(); x.translate(px, py); x.transform(1, 0, -SK * m, 1, 0, 0); x.scale(s, s); x.translate(0, -100 - hop);
   const j = cl(k), limb = (a, b, r1, r2, c) => { const q = Math.atan2(b[1] - a[1], b[0] - a[0]); x.beginPath(); x.arc(a[0], a[1], r1, q + Math.PI / 2, q - Math.PI / 2); x.arc(b[0], b[1], r2, q - Math.PI / 2, q + Math.PI / 2); x.closePath(); x.fillStyle = c; x.fill(); };
   const mc = (a, b) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(mx(v, B[i], m))).join()})`; }, white = '#ffffff', skin = white, skinD = mc('#a3a2b8', white), vest = white, short = white, shoe = white;
@@ -27,22 +28,22 @@ function man(px, py, s, t, k, m, hop) { x.save(); x.translate(px, py); x.transfo
 const bR = L[5].getBBox(), bD = L[7].getBBox(), RL = bR.x + bR.width - CX - 7, RR = bD.x - CX + 9, YP = new Path2D(Y.getAttribute('d')), db = dot.getBBox(), HR = db.width / 2, HD = db.y + HR, HX = db.x + HR - CX - SK * (100 - HD);
 L.forEach(p => { p.style.transformBox = 'fill-box'; p.style.transformOrigin = '50% 100%'; p.style.transform = 'scaleY(0)'; }); dot.style.opacity = 0; Y.style.opacity = 0; Y.style.transform = 'none'; svg.style.overflow = 'visible'; svg.style.transformOrigin = '0 0'; box.style.visibility = 'visible';
 let t0 = 0, gone = false;
-const frame = now => { if (gone) return; t0 ||= now; const real = now - t0, A = T0 - 110, SL = 520, t = real < A ? real : real < A + SL ? A + (real - A) * .42 : real - SL * .58; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
-  /* the name rises, all but the Y */
-  L.forEach((p, i) => { if (i !== 6) { const u = cl((t - i * 26) / 340); p.style.transform = `scaleY(${u ? back(u).toFixed(3) : 0})`; } });
-  /* camera: drifts in on the gap while he runs, pulls back once the name is whole */
-  const c = io(cl((t - GO + 100) / (RUN * .8))) * (1 - io(cl((t - T2 - 60) / 520))), z = mx(1, ZOOM, c), px = mx(R.left + X0, W / 2, c), py = R.top + Y0 + (z - 1) * K * 38; svg.style.transform = `translate(${(px - R.left - X0 * z).toFixed(1)}px,${(py - R.top - Y0 * z).toFixed(1)}px) scale(${z.toFixed(4)})`; const S = K * z;
-  const u = cl((t - GO) / RUN), far = mx(FAR, 1, u);
+const frame = now => { if (gone) return; t0 ||= now; const real = now - t0, A = T0 - 130, SL = 620, t = real < A ? real : real < A + SL ? A + (real - A) * .4 : real - SL * .6; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const px = R.left + X0, py = R.top + Y0, S = K, near = io(cl((t - T0 - 40) / NEAR)), set = io(cl((t - TS) / SET)), front = near * (1 - set);
+  /* the name rises, all but the Y; it dims while he stands in front of it and lights up again, outwards from the Y, when he lands */
+  L.forEach((p, i) => { if (i === 6) return; const n = Math.abs(i - 6), a = cl((t - i * 55) / 620), hit = cl((t - T2 + 160 - n * 42) / 460), on = 1 - .86 * near * (1 - io(hit)); p.style.opacity = on.toFixed(3); p.style.transform = `scaleY(${((a ? back(a) : 0) + Math.sin(Math.PI * hit) * .07).toFixed(3)})`; });
+  const u = cl((t - GO) / RUN), far = t < T0 + 40 ? Math.exp(Math.log(FAR) * (1 - u)) : 1 / mx(1, HERO, front);
   /* the ribbon, tied from R to D at chest height: it bows on his chest, snaps, and both halves whip out at us */
-  const ribbon = () => { const d = io(cl((t - 330) / 260)), y0 = py - 62 * S, th = 9 * S, press = cl((t - T0 + 70) / 70), q = (t - T0) / 620; if (!d || q >= 1) return; const lx = px + RL * S, rx = px + RR * S, N = 22, B = q <= 0;
+  const ribbon = () => { const d = io(cl((t - 760) / 460)), y0 = py - 62 * S, th = 9 * S, press = cl((t - T0 + 70) / 70), q = (t - T0) / 760; if (!d || q >= 1) return; const lx = px + RL * S, rx = px + RR * S, N = 22, B = q <= 0;
     [[lx, 1], [rx, -1]].forEach(([X, k]) => { const len = (k > 0 ? px - lx : rx - px) * (B ? d : 1), P = [], a = B ? 0 : 1 - Math.pow(1 - q, 2.4); for (let i = 0; i <= N; i++) { const v = i / N; let X1 = X + k * len * v, Y1 = y0 + Math.sin(t / 130 + v * 5 * k) * S * .9 * (1 - press) * Math.sin(v * 3.14 / 2), h = th; if (B) { Y1 += press * v * v * S * 5; h += press * v * v * S * 2; } else { X1 = X + k * len * v * (1 - a * .42); const w = Math.sin(v * 5.2 - q * 12) * v * S * 11 * a; Y1 += S * 5 * v * v * (1 - a) + w + S * v * v * (q * q * 70 - a * 10); h = th * (1 - .12 * v) * (.8 + .2 * Math.cos(v * 5.2 - q * 12)); } P.push([X1, Y1 - h / 2, h]); }
       const g = x.createLinearGradient(0, y0 - th, 0, y0 + th); g.addColorStop(0, '#ffe08a'); g.addColorStop(.5, '#ffc247'); g.addColorStop(1, '#ff9a2e'); x.globalAlpha = B ? 1 : 1 - cl((q - .5) / .5); x.fillStyle = g; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); P.reverse().forEach(p => x.lineTo(p[0], p[1] + p[2])); x.fill(); }); x.globalAlpha = 1; };
-  /* the runner: steady pace towards us, true perspective, eye level at his chest */
-  if (t > GO && t < T2) { const s = S / far, foot = py - 74 * S * (1 - 1 / far), k = t < T0 ? 0 : back(cl((t - T0) / UP)), hop = Math.sin(Math.PI * cl((t - T0) / 420)) * 13, m = io(cl((t - T1) / BE)), a = cl((m - .5) / .45); x.globalAlpha = cl((t - GO) / 160);
-    if (a < .98) man(px, foot, s, (t - GO) / 62, k, m, hop); if (a) { x.save(); x.globalAlpha = a; x.translate(px, py); x.scale(S, S); x.translate(-CX, -100); x.fillStyle = '#fff'; x.fill(YP); x.beginPath(); x.arc(db.x + HR, HD, HR, 0, 7); x.fillStyle = '#ffc247'; x.fill(); x.restore(); } x.globalAlpha = 1; }
-  ribbon(); if (t >= T2) Y.style.opacity = dot.style.opacity = 1;
-  t < END && real < 6000 ? requestAnimationFrame(frame) : fly(); };
-const fly = () => { if (gone) return; gone = true; svg.style.transform = 'none'; cv.remove(); L.forEach(p => { p.style.transform = 'none'; p.style.opacity = 1; }); dot.style.opacity = 1; const a = svg.getBoundingClientRect(), b = document.querySelector('.top .logo svg').getBoundingClientRect(), k = b.width / a.width;
-  box.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${k})` }], { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-  html.classList.add('go'); o.animate([{ backgroundColor: '#0c0f2c' }, { backgroundColor: 'rgba(12,15,44,0)' }], { duration: 520, fill: 'forwards' }).onfinish = ended; };
+  if (t > T0) ribbon();
+  /* the runner: comes from far away at eye level, on through the ribbon, right up to us */
+  if (t > GO && t < T2) { const z = S / far, foot = py - 74 * S * (1 - 1 / far), k = t < T0 + 230 ? 0 : back(cl((t - T0 - 230) / 520)), hop = Math.sin(Math.PI * cl((t - T0 - 230) / 560)) * 9, m = io(cl((t - T1) / BE)), a = cl((m - .5) / .45); x.globalAlpha = cl((t - GO) / 260);
+    if (a < .98) man(px, foot, z, (t - GO) / 74, k, m, hop); if (a) { x.save(); x.globalAlpha = a; x.translate(px, foot); x.scale(z, z); x.translate(-CX, -100); x.fillStyle = '#fff'; x.fill(YP); x.beginPath(); x.arc(db.x + HR, HD, HR, 0, 7); x.fillStyle = '#ffc247'; x.fill(); x.restore(); } x.globalAlpha = 1; }
+  if (t <= T0) ribbon(); if (t >= T2) Y.style.opacity = dot.style.opacity = 1;
+  t < END && real < 12000 ? requestAnimationFrame(frame) : fly(); };
+const fly = () => { if (gone) return; gone = true; cv.remove(); L.forEach(p => { p.style.transform = 'none'; p.style.opacity = 1; }); dot.style.opacity = 1; const a = svg.getBoundingClientRect(), b = document.querySelector('.top .logo svg').getBoundingClientRect(), k = b.width / a.width;
+  box.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${k})` }], { duration: 760, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+  html.classList.add('go'); o.animate([{ backgroundColor: '#0c0f2c' }, { backgroundColor: 'rgba(12,15,44,0)' }], { duration: 760, fill: 'forwards' }).onfinish = ended; };
 requestAnimationFrame(frame); o.onclick = fly; })();
