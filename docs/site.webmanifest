@@ -1,1 +1,1 @@
-{"name": "SPORTRYDERS", "short_name": "SPORTRYDERS", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1246ff", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "SPORTRYDERS", "short_name": "SPORTRYDERS", "start_url": "./", "display": "standalone", "background_color": "#0c0f2c", "theme_color": "#0c0f2c", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
