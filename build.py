@@ -20,16 +20,8 @@ ic = lambda n: f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{IC[n]}<
 
 DATA += 'window.SR_IC=' + json.dumps(IC, separators=(',', ':')) + ';'
 
-MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1246ff"/><path d="M6 34V20A14 14 0 0 1 20 6h14M14 34V20a6 6 0 0 1 6-6h14M22 34V24a2 2 0 0 1 2-2h10" fill="none" stroke="#fff" stroke-width="2.600"/><circle cx="12.700" cy="12.700" r="4.600" fill="#ffb31a"/></svg>'
-ART = {
- 'tee': '<path d="M36 14 12 28l8 22 12-5v61h56V45l12 5 8-22-24-14c-4 10-44 10-48 0z" fill="#1246ff"/><path d="M36 14c4 10 44 10 48 0l-6-3c-6 6-30 6-36 0z" fill="#0a2fc4"/><path d="M32 66h56v9H32zM32 80h56v5H32z" fill="#ffb31a"/>',
- 'cap': '<path d="M18 72c0-28 18-46 42-46s40 16 41 42z" fill="#1246ff"/><path d="M58 26c-10 12-13 28-12 45l-28 1c0-28 18-46 40-46z" fill="#0a2fc4"/><path d="M46 71c24-4 50-2 68 9 2 5-4 7-9 5-18-6-38-7-59-5z" fill="#ffb31a"/><circle cx="60" cy="25" r="4" fill="#0a1a4a"/>',
- 'bottle': '<rect x="47" y="8" width="26" height="16" rx="4" fill="#0a1a4a"/><path d="M42 26h36c6 10 8 20 8 34v40c0 6-4 10-10 10H44c-6 0-10-4-10-10V60c0-14 2-24 8-34z" fill="#1246ff"/><path d="M34 62h52v26H34z" fill="#fff"/><path d="M34 68h52v5H34zM34 77h52v5H34z" fill="#ffb31a"/>',
- 'belt': '<path d="M8 40c28 16 76 16 104 0v10c-28 16-76 16-104 0z" fill="#0a1a4a"/><rect x="28" y="48" width="64" height="50" rx="5" fill="#fff" stroke="#0a1a4a" stroke-width="2"/><path d="M28 53a5 5 0 0 1 5-5h54a5 5 0 0 1 5 5v7H28z" fill="#1246ff"/><path d="M42 70h12v5h-7v4c8-1 9 13-2 13-3 0-5-1-6-3l4-3c2 2 5 1 4-2s-4-2-6 0zM62 70h5v9l7-9h6l-8 10 9 12h-7l-7-10v10h-5z" fill="#0a1a4a"/><circle cx="36" cy="44" r="4" fill="#ffb31a"/><circle cx="84" cy="44" r="4" fill="#ffb31a"/>',
- 'socks': '<path d="M26 10h26v52L30 92c-6 8-20 4-20-6 0-5 3-7 7-11l9-11z" fill="#1246ff"/><path d="M66 10h26v52l-4 34c-3 10-18 10-24 4-4-4-3-9-1-14l3-22z" fill="#0a2fc4" transform="rotate(8 80 60)"/><path d="M26 20h26v7H26zM68 21l26 4-1 7-26-4z" fill="#ffb31a"/><path d="M26 14h26M26 32h26" stroke="#fff" stroke-width="2"/>',
- 'hanger': '<rect x="8" y="16" width="104" height="14" rx="3" fill="#0a1a4a"/><path d="M26 30l10 38 10-38zM54 30l8 48 8-48zM80 30l8 36 8-36z" fill="#1246ff"/><circle cx="36" cy="76" r="13" fill="#ffb31a"/><circle cx="62" cy="88" r="15" fill="#ffb31a"/><circle cx="88" cy="74" r="13" fill="#ffb31a"/><circle cx="62" cy="88" r="9" fill="none" stroke="#0a1a4a" stroke-width="2"/>'}
-art = lambda k: f'<svg viewBox="0 0 120 116" aria-hidden="true">{ART[k]}</svg>'
-DATA += 'window.SR_ART=' + json.dumps(ART, separators=(',', ':')) + ';'
+LOGO = open('src/logo.svg').read()
+art = lambda k: f'<img src="assets/img/p-{k}.webp" width="640" height="576" alt="" loading="lazy" decoding="async">'
 open(OUT + '/data.js', 'w').write(DATA)
 
 NAV = [('events', 'Events'), ('groups', 'Groups & corporate'), ('store', 'Store'), ('results', 'Results'), ('organisers', 'For organisers'), ('support', 'Help')]
@@ -53,7 +45,7 @@ def flat(doc):
         return f'{m[1]}="{name}{tail}"'
     return re.sub(r'\b(href|action|data-root)="([^"]*)"', fix, doc)
 
-def page(path, title, desc, body, js=(), cls='', key=None, dash=False):
+def page(path, title, desc, body, js=(), cls='', key=None, dash=False, head='', after=''):
     r = '../' * path.count('/') if path else ''
     if path == '404.html': r = '{ROOT}'
     key = key if key is not None else path.strip('/').split('/')[0]
@@ -63,21 +55,21 @@ def page(path, title, desc, body, js=(), cls='', key=None, dash=False):
     menu = ''.join(f'<li><a class="btn line wide" href="{r}{k}/">{E(t)}</a></li>' for k, t in NAV + [('my-booking', 'My booking'), ('dashboard', 'Organiser dashboard')])
     scripts = ''.join(f'<script defer src="{r}assets/js/{s}.js?v={V}"></script>' for s in ('data', 'app', *js))
     foot = '' if dash else f'''<footer class="foot"><div class="wrap">
-<div><a class="logo" href="{r or './'}">{MARK}SPORTRYDERS</a><p>Event registration, tickets and race day in one place.<br>A Growthryders platform.</p></div>
+<div><a class="logo" href="{r or './'}">{LOGO}</a><p>Event registration, tickets and race day in one place.<br>A Growthryders platform.</p></div>
 <div><h3>Runners</h3><a href="{r}events/">Find an event</a><a href="{r}my-booking/">My booking</a><a href="{r}results/">Results and certificates</a><a href="{r}store/">Store</a></div>
 <div><h3>Teams and organisers</h3><a href="{r}groups/">Groups and corporate</a><a href="{r}organisers/">Host your event</a><a href="{r}dashboard/">Organiser dashboard</a></div>
 <div><h3>Help</h3><a href="{r}support/">Get help</a><a href="tel:+{B['phoneE164']}">Call {B['phone']}</a><a href="{WA}" rel="noopener" target="_blank">WhatsApp us</a><a href="{r}policies/">Terms, privacy and refunds</a></div>
-<div class="base"><span>© 2026 Growthryders, Bengaluru, India</span><span>See our events work at <a href="https://growthryders.in/" rel="noopener" target="_blank">growthryders.in</a></span></div></div></footer>'''
+<div class="bigword" aria-hidden="true">{LOGO}</div><div class="base"><span>© 2026 Growthryders, Bengaluru, India</span><span>See our events work at <a href="https://growthryders.in/" rel="noopener" target="_blank">growthryders.in</a></span></div></div></footer>'''
     doc = f'''<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex"><meta name="theme-color" content="#1246ff">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="robots" content="noindex"><meta name="theme-color" content="#0c0f2c">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="website">
 <link rel="icon" href="{r}assets/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}assets/img/icon-180.png"><link rel="manifest" href="{r}site.webmanifest">
-<link rel="preload" href="{r}assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{r}assets/css/site.css?v={V}">{scripts}<script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script></head>
+<link rel="preload" href="{r}assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{r}assets/css/site.css?v={V}">{scripts}{head}<script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script></head>
 <body data-root="{r or './'}" class="{cls}"><a class="skip" href="#main">Skip to content</a>
-<p class="note">Preview site: prices and products are samples. No payment is taken and no booking is real yet.</p>
-<header class="top"><div class="wrap"><a class="logo" href="{r or './'}" aria-label="SPORTRYDERS home">{MARK}SPORTRYDERS</a><nav class="nav" aria-label="Main">{nav}</nav>
-<a class="icbtn" href="{r}my-booking/" aria-label="My booking">{ic('bib')}</a><button class="icbtn" data-cart aria-label="Open cart">{ic('bag')}<span class="count" hidden></span></button>
-<button class="icbtn menu-b" data-open="menu" aria-label="Open menu">{ic('menu')}</button></div></header>
+<p class="note">Preview: sample prices, no real payment or booking yet.</p>
+<header class="top"><div class="wrap"><a class="logo" href="{r or './'}" aria-label="SPORTRYDERS home">{LOGO}</a><nav class="nav" aria-label="Main">{nav}</nav>
+<a class="login" href="{r}my-booking/">Log in</a><button class="icbtn" data-cart aria-label="Open cart">{ic('bag')}<span class="count" hidden></span></button>
+<button class="icbtn menu-b" data-open="menu" aria-label="Open menu">{ic('menu')}</button></div></header>{after}
 <main id="main">{body}</main>{foot}<nav class="tabs" aria-label="Quick links">{tabs}</nav>
 <dialog id="menu" class="side" aria-label="Menu"><div class="dh"><b>Menu</b><button class="icbtn" data-close aria-label="Close">{ic('x')}</button></div><div class="db"><ul class="pick">{menu}</ul></div></dialog>
 <dialog id="cart" class="side" aria-label="Cart"><div class="dh"><b>Your cart</b><button class="icbtn" data-close aria-label="Close">{ic('x')}</button></div><div class="db" id="cart-body"></div></dialog>
@@ -100,7 +92,7 @@ def evrow(e, r):
     return f'''<a class="ev" href="{r}events/{e['id']}/" data-status="{e['status']}" data-sport="{e['sport']}" data-city="{e['city']}" data-km="{' '.join(c['id'] for c in e['categories'])}" data-month="{(d or '')[:7]}" data-q="{E((e['name'] + ' ' + e['venue']).lower())}">{day}{pic(e['img'], e['alt'], '148px', r=r)}<div class="tx"><h3>{E(e['name'])}</h3><p>{E(e['venue'])}</p><p>{E(e['sport'])}{', ' + cats if cats else ''}</p></div><div class="r">{tag}<span class="btn sm{' line' if e['status'] != 'open' else ''}">{act}</span></div></a>'''
 
 def good(p, r):
-    return f'''<article class="good" data-type="{p['type']}"><div class="art">{art(p['art'])}</div><div class="tx"><h3>{E(p['name'])}</h3><p class="small muted">{E(p['desc'])}</p><p class="price"><b>₹{p['member']}</b><s>₹{p['price']}</s><span class="small rp">runner price</span></p></div><button class="btn sm line" data-add="{p['id']}">{'Choose size' if p.get('sizes') else 'Add to cart'}</button></article>'''
+    return f'''<article class="good" data-type="{p['type']}"><div class="art">{art(p['art'])}</div><div class="tx"><h3>{E(p['name'])}</h3><p class="small muted">{E(p['desc'])}</p><p class="price"><b>₹{p['member']:,}</b><s>₹{p['price']:,}</s><span class="small rp">runner price</span></p></div><button class="btn sm line" data-add="{p['id']}">{'Choose size' if p.get('sizes') else 'Add to cart'}</button></article>'''
 
 def desk(r):
     return f'''<div class="desk"><a href="{WA}" target="_blank" rel="noopener">{ic('chat')}<b>WhatsApp</b><span class="muted small">Booking lookup, quick answers and a person when you need one</span></a>
@@ -110,5 +102,5 @@ def desk(r):
 
 exec(open('pages.py').read())
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nDisallow: /\n')
-json.dump({'name': 'SPORTRYDERS', 'short_name': 'SPORTRYDERS', 'start_url': './', 'display': 'standalone', 'background_color': '#ffffff', 'theme_color': '#1246ff', 'icons': [{'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}, open(OUT + '/site.webmanifest', 'w'))
+json.dump({'name': 'SPORTRYDERS', 'short_name': 'SPORTRYDERS', 'start_url': './', 'display': 'standalone', 'background_color': '#0c0f2c', 'theme_color': '#0c0f2c', 'icons': [{'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}, open(OUT + '/site.webmanifest', 'w'))
 print(len(PAGES), 'pages', V)

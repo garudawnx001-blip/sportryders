@@ -8,7 +8,7 @@ Front end for the SPORTRYDERS event registration, ticketing and store platform. 
 `python3 build.py` writes the site to `docs/`, all in one folder with clean addresses such as `/events`. No other tools are needed. GitHub Pages serves `docs/` from `main`.
 
 - `data.json`: events, categories, prices, ticket stock, codes, products
-- `pages.py`: page content
+- `home.py`, `pages.py`: page content
 - `build.py`: page shell, header, footer, icons
 - `src/`: styles, scripts, photos, fonts
 
@@ -29,3 +29,6 @@ Also needed: organiser sign-in for `/dashboard/`, OTP by SMS, email and WhatsApp
 
 ## Before launch
 Set real prices, dates and products in `data.json`, publish the final policies, remove the preview note and `noindex`, and get approval for sponsor names.
+
+## Photos
+Event photos are from Growthryders' own races. The swimmer, cyclist, runner, pack and product base photos are from Pexels (free for commercial use), edited for this site.
