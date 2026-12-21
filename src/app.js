@@ -5,7 +5,7 @@ const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [..
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const money = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SR_IC[n]}</svg>`;
-const art = n => `<svg viewBox="0 0 120 116" aria-hidden="true">${SR_ART[n]}</svg>`;
+const art = n => `<img src="p-${n}.webp" width="640" height="576" alt="">`;
 const mem = {};
 const store = (kind) => ({
   get(k, d) { try { const v = window[kind].getItem('sr.' + k); return v ? JSON.parse(v) : (mem[kind + k] ?? d); } catch { return mem[kind + k] ?? d; } },
