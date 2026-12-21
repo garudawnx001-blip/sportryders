@@ -18,12 +18,20 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---- API: the only place that talks to a server. Replace each body with fetch() when the backend is ready. ---- */
 const api = {
-  event: id => D.events.find(e => e.id === id),
-  phase(c) { return ['early', 'regular', 'last'].find(k => c.left[k] > 0); },
+  /* events edited or created in the dashboard sit on top of the published list */
+  edits: () => local.get('d.events', []).filter(e => e.id),
+  events() { const ed = api.edits(), ids = ed.map(e => e.id); return [...D.events.map(e => ed.find(x => x.id === e.id) || e), ...ed.filter(e => !D.events.some(x => x.id === e.id))].filter(e => e.live !== false); },
+  event: id => api.edits().find(e => e.id === id) || D.events.find(e => e.id === id),
+  TYPES: ['early', 'regular', 'last', 'corporate', 'group', 'comp', 'promo', 'bulk'],
+  on(ev, type) { return (local.get('d.tk', {})[ev?.id] || {})[type] !== false; },
+  closed(ev) { return !!ev.closes && Date.now() > +new Date(ev.closes + 'T23:59:59+05:30'); },
+  phase(c, ev) { if (ev && api.closed(ev)) return; const early = !ev?.earlyEnds || Date.now() <= +new Date(ev.earlyEnds + 'T23:59:59+05:30'); return ['early', 'regular', 'last'].find(k => c.left[k] > 0 && api.on(ev, k) && (k !== 'early' || early)); },
+  changed: id => api.edits().some(e => e.id === id) || Object.values(local.get('d.tk', {})[id] || {}).includes(false),
   phaseName: { early: 'Early bird', regular: 'Regular', last: 'Last-minute' },
-  async checkCode(code, mode) {
+  async checkCode(code, mode, ev) {
     await wait(250); const c = { ...D.codes, ...local.get('d.codes', {}) }[code.trim().toUpperCase()];
     if (!c) return { error: 'That code is not valid. Check the spelling and try again.' };
+    if (!api.on(ev, { Corporate: 'corporate', Complimentary: 'comp', Promotional: 'promo' }[c.kind])) return { error: 'The organiser has switched off this type of code for this event.' };
     if (c.kind === 'Corporate' && mode !== 'corporate') return { error: 'This is a company code. Choose Corporate in the first step to use it.' };
     return { code: code.trim().toUpperCase(), label: c.pct + '% off', ...c };
   },
@@ -42,11 +50,14 @@ const api = {
   findBooking(q) { q = q.trim().toUpperCase(); return api.bookings().filter(b => b.id === q || b.runner.mobile === q || b.bib === q); },
   tickets: () => local.get('tickets', []),
   addTicket(t) { t = { id: 'SR-' + rnd(4, '0123456789'), status: 'Open', at: Date.now(), ...t }; local.set('tickets', [t, ...api.tickets()]); return t; },
+  updateTicket(id, p) { const all = api.tickets(), t = all.find(x => x.id === id); if (t) { Object.assign(t, p); local.set('tickets', all); } return t; },
+  feedback: () => local.get('feedback', []),
+  addFeedback(f) { local.set('feedback', [{ at: Date.now(), ...f }, ...api.feedback().filter(x => x.id !== f.id)]); },
   isMember: () => api.bookings().some(b => b.status !== 'Cancelled')
 };
 
 /* ---- bib ---- */
-const bib = o => { const n = String(o.num); return `<div class="bib" data-c="${esc(o.cat)}"><i></i><i></i><i></i><i></i><div class="bib-in"><div class="bib-t"><b>${esc(o.top)}</b><span>${esc(o.sub)}</span></div><div class="bib-m"><div class="bib-n${n.length > 3 ? ' long' : ''}">${esc(n)}</div><div class="bib-w">${esc(o.name)}</div></div><div class="bib-b"><span>${esc(o.l)}</span><span>${esc(o.r)}</span></div></div></div>`; };
+const bib = o => { const n = String(o.num); return `<div class="bib" data-c="${esc(o.cat)}"${/^#[0-9a-f]{6}$/i.test(o.col || '') ? ` style="--cat:${o.col}"` : ''}><i></i><i></i><i></i><i></i><div class="bib-in"><div class="bib-t"><b>${esc(o.top)}</b><span>${esc(o.sub)}</span></div><div class="bib-m"><div class="bib-n${n.length > 3 ? ' long' : ''}">${esc(n)}</div><div class="bib-w">${esc(o.name)}</div></div><div class="bib-b"><span>${esc(o.l)}</span><span>${esc(o.r)}</span></div></div></div>`; };
 const setBib = (el, o) => { if (!el) return; if (o.cat) el.dataset.c = o.cat; if (o.num) { const n = $('.bib-n', el); n.textContent = o.num; n.classList.toggle('long', o.num.length > 3); } if (o.name) $('.bib-w', el).textContent = o.name; };
 
 /* ---- toast ---- */
@@ -111,7 +122,7 @@ const csv = rows => rows.map(r => r.map(c => { c = String(c ?? ''); if (/^[=+\-@
 const COLS = ['First name', 'Last name', 'Email', 'Mobile', 'Gender', 'Date of birth (YYYY-MM-DD)', 'Distance', 'T-shirt size', 'Emergency name', 'Emergency number', 'Employee ID'];
 document.addEventListener('click', e => {
   if (e.target.closest('[data-csv]')) save('sportryders-team-list.csv', csv([COLS, ['Asha', 'Rao', 'asha@example.com', '9876543210', 'Female', '1994-05-21', '5K', 'M', 'Ravi Rao', '9876543211', 'E1024']]));
-  const i = e.target.closest('[data-ics]'); if (i) { const v = api.event(i.dataset.ics), d = v.date.replace(/-/g, ''), n = new Date(v.date + 'T00:00Z'); n.setUTCDate(n.getUTCDate() + 1);
+  const i = e.target.closest('[data-ics]'); if (i) { const v = api.event(i.dataset.ics); if (!v.date) return toast('The date is not announced yet'); const d = v.date.replace(/-/g, ''), n = new Date(v.date + 'T00:00Z'); n.setUTCDate(n.getUTCDate() + 1);
     save(v.id + '.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SPORTRYDERS//EN', 'BEGIN:VEVENT', 'UID:' + v.id + '@sportryders', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + n.toISOString().slice(0, 10).replace(/-/g, ''), 'SUMMARY:' + v.name, 'LOCATION:' + v.venue.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'text/calendar'); toast('Calendar file downloaded'); }
   if (e.target.closest('[data-share]')) { const s = { title: document.title, url: location.href }; navigator.share ? navigator.share(s).catch(() => {}) : navigator.clipboard?.writeText(s.url).then(() => toast('Link copied'), () => toast('Copy the link from your address bar')); }
 });
@@ -135,5 +146,7 @@ const METHODS = [['UPI', 'Any UPI app'], ['Credit or debit card', 'Visa, Masterc
 const methods = sel => `<fieldset class="pick"><legend class="vh">Payment method</legend>${METHODS.map(m => `<label class="opt-c"><input type="radio" name="method" value="${m[0]}" ${m[0] === sel ? 'checked' : ''}><b>${m[0]}</b><span class="small muted">${m[1]}</span></label>`).join('')}</fieldset>`;
 
 window.SR = { D, root, $, $$, esc, money, icon, art, local, sess, rnd, wait, api, bib, setBib, toast, open, close, cart, saveCart, cartRows, product, unit, validate, check, setErr, save, csv, COLS, pay, methods };
+/* prices printed in the page follow the dashboard */
+$$('[data-pr]').forEach(x => { const [id, c] = x.dataset.pr.split(':'); if (!api.changed(id)) return; const ev = api.event(id), k = ev?.categories.find(y => y.id === c), p = k && api.phase(k, ev); x.textContent = p ? (x.dataset.pre || '') + money(k.prices[p]) : 'Closed'; });
 paintCart();
 })();

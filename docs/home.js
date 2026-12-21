@@ -1,10 +1,4 @@
 (() => { const { $, $$, sess, setBib } = SR, f = $('#hero-form'), n = $('#hero-name'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* opening: the logo builds, then travels into the header */
-const o = $('#intro'); if (document.documentElement.classList.contains('intro')) { const end = () => { document.documentElement.classList.remove('intro'); document.documentElement.classList.add('go'); };
-  const fly = () => { if (o.dataset.x) return; o.dataset.x = 1; const a = $('.il', o).getBoundingClientRect(), b = $('.top .logo svg').getBoundingClientRect(), k = b.width / a.width;
-    $('.il', o).animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${k})` }], { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-    document.documentElement.classList.add('go'); o.animate([{ backgroundColor: '#0c0f2c' }, { backgroundColor: 'rgba(12,15,44,0)' }], { duration: 520, fill: 'forwards' }).onfinish = end; };
-  const t = setTimeout(fly, 1500); o.onclick = () => { clearTimeout(t); fly(); }; } else document.documentElement.classList.add('go');
 /* hero form */
 const cat = () => f.cat.value, paint = () => { $('[data-cat]').textContent = cat(); };
 f.addEventListener('change', paint); f.addEventListener('submit', e => { e.preventDefault(); location.href = `register?e=vigilathon-2027&c=${cat()}`; }); paint(); addEventListener('pageshow', paint);
@@ -19,8 +13,11 @@ setInterval(() => { if (!held && seen && !document.hidden) pick((k + 1) % 3); },
 if (!calm && matchMedia('(hover:hover)').matches) { const hx = $('#hx'); let r; hx.addEventListener('pointermove', e => { cancelAnimationFrame(r); r = requestAnimationFrame(() => { hx.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); hx.style.setProperty('--my', (e.clientY / innerHeight - .5).toFixed(3)); }); });
   const T = $('#tilt'); T.addEventListener('pointermove', e => { const b = T.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; T.style.cssText = `--rx:${(-y * 16).toFixed(1)}deg;--ry:${(x * 20).toFixed(1)}deg;--sx:${(x * 100 + 50).toFixed(0)}%`; }); T.addEventListener('pointerleave', () => T.style.cssText = ''); }
 /* the pass and its course */
-const S = JSON.parse($('#stages').textContent), tabs = $$('.track button'), track = $('.track'); let at = 0, user = calm;
-const go = (i, focus) => { at = i; const s = S[i], me = n.value.trim(); tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; t.classList.toggle('done', j < i); }); track.style.setProperty('--p', i / 8);
+const S = JSON.parse($('#stages').textContent), tabs = $$('.track button'), track = $('.track'); let at = 0, user = calm, raf = 0, pos = 0;
+const rn = $('.rn'), dr = SR_RUNNER($('.rn g'), { color: '#fff' }); const still = i => i === 8 ? dr(0, 1) : dr(.9);
+const move = i => { cancelAnimationFrame(raf); const from = pos, to = i / 8; if (calm || from === to) { pos = to; rn.style.setProperty('--q', pos); return still(i); } let t0; const D = 520 + Math.abs(to - from) * 900; rn.classList.toggle('bk', to < from);
+  const f = n => { t0 ||= n; const u = Math.min(1, (n - t0) / D), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; pos = from + (to - from) * e; rn.style.setProperty('--q', pos); if (u < 1) { dr(u * D / 62); raf = requestAnimationFrame(f); } else { rn.classList.remove('bk'); if (i < 8) return still(i); let s0; const c = m => { s0 ||= m; const v = Math.min(1, (m - s0) / 420); dr(0, 1 + 2.2 * Math.pow(v - 1, 3) + 1.2 * Math.pow(v - 1, 2), Math.sin(Math.PI * v) * 26); if (v < 1) raf = requestAnimationFrame(c); }; raf = requestAnimationFrame(c); } }; raf = requestAnimationFrame(f); };
+const go = (i, focus) => { at = i; const s = S[i], me = n.value.trim(); tabs.forEach((t, j) => { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; t.classList.toggle('done', j < i); }); track.style.setProperty('--p', i / 8); move(i);
   $('#stage').innerHTML = `<h3>${s[1]}</h3><p>${s[2]}</p>`; $('#stage').setAttribute('aria-labelledby', 'st' + i); setBib($('#stage-bib'), { cat: '5K', num: s[3], name: me || s[4] }); $('#stage-l').textContent = s[5]; const r = $('#stage-r'); r.textContent = s[6]; r.className = 'tag ' + (i < 2 ? 'wait' : 'ok'); if (focus) tabs[i].focus(); };
 tabs.forEach((t, i) => { t.onclick = () => { user = true; go(i); }; t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); user = true; go((i + d + 9) % 9, true); } }; });
 n.value = n.value || sess.get('name', ''); n.addEventListener('input', () => { user = true; sess.set('name', n.value.trim()); go(at); }); go(0);
