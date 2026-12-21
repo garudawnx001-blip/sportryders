@@ -1,0 +1,33 @@
+{
+ "brand": {"name":"SPORTRYDERS","phone":"81973 30612","phoneE164":"918197330612","email":"surender@growthryders.in"},
+ "preview": true,
+ "taxRate": 0.18,
+ "events": [
+  {"id":"vigilathon-2027","name":"HDFC Bank Vigilathon 2027","short":"Vigilathon 2027","sport":"Running","city":"Bengaluru","venue":"RMZ Ecoworld, Bengaluru","date":"2027-03-14","dateText":"14 March 2027","reporting":"To be confirmed","status":"open","code":"VG27","line":"Every Step Counts. Every Click Matters.",
+   "img":"flagoff","alt":"Runners waiting behind the ribbon at a start line",
+   "categories":[
+     {"id":"3K","km":3,"minAge":5,"note":"A first race, or one with family","prices":{"early":499,"regular":599,"last":699},"left":{"early":120,"regular":600,"last":200}},
+     {"id":"5K","km":5,"minAge":12,"note":"A steady run for most people","prices":{"early":699,"regular":799,"last":899},"left":{"early":86,"regular":800,"last":250}},
+     {"id":"10K","km":10,"minAge":18,"note":"For runners who train","prices":{"early":899,"regular":999,"last":1199},"left":{"early":0,"regular":500,"last":150}}],
+   "fields":{"address":true,"medical":true,"organisation":true,"tshirt":true},
+   "tshirts":["XS","S","M","L","XL","XXL"],
+   "kit":["Race bib","Event T-shirt","Goodie bag","E-certificate"]},
+  {"id":"runcle","name":"Runcle","short":"Runcle","sport":"Run + ride","city":"Bengaluru","venue":"Venue to be announced","dateText":"Date to be announced","status":"soon","line":"Running meets cycling.","img":"runcle-start","alt":"Cyclists and runners leaving the Runcle 24 start arch","categories":[]},
+  {"id":"tu-race-laga-2026","name":"Tu Race Laga","short":"Tu Race Laga","sport":"Running","city":"Bengaluru","venue":"Bagmane Tech Park, Bengaluru","date":"2026-10-31","dateText":"31 October 2026","status":"past","line":"TVS Apache presents Tu Race Laga, in association with Bagmane REIT.","img":"group","alt":"Runners and crew under the Tu Race Laga start arch","categories":[]},
+  {"id":"runcle-2024","name":"Runcle ’24","short":"Runcle ’24","sport":"Run + ride","city":"Bengaluru","venue":"Bengaluru","date":"2024-04-06","dateText":"6 April 2024","status":"past","line":"A team duathlon for World Health Day: one partner runs, the other cycles, and they finish together.","img":"runcle-duo","alt":"A Runcle pair on course, one cycling and one running","categories":[]}
+ ],
+ "codes": {
+  "RUN10":{"kind":"Promotional","pct":10,"label":"10% off"},
+  "TEAM15":{"kind":"Corporate","pct":15,"label":"15% company rate"},
+  "GUEST100":{"kind":"Complimentary","pct":100,"label":"Complimentary entry"}
+ },
+ "products": [
+  {"id":"tee","name":"Race day tee","price":799,"member":649,"sizes":["S","M","L","XL","XXL"],"art":"tee","type":"Apparel","desc":"Light, quick-dry running tee.","upgrade":false},
+  {"id":"cap","name":"Runner cap","price":449,"member":349,"art":"cap","type":"Apparel","desc":"Soft peak, adjustable strap.","upgrade":true},
+  {"id":"bottle","name":"Soft flask 500 ml","price":599,"member":479,"art":"bottle","type":"Gear","desc":"Squeezes flat when it is empty.","upgrade":false},
+  {"id":"belt","name":"Bib belt","price":349,"member":249,"art":"belt","type":"Gear","desc":"Hold your bib without safety pins.","upgrade":true},
+  {"id":"socks","name":"Running socks, 2 pairs","price":399,"member":299,"sizes":["S","M","L"],"art":"socks","type":"Apparel","desc":"Cushioned heel and toe.","upgrade":false},
+  {"id":"hanger","name":"Medal hanger","price":899,"member":749,"art":"hanger","type":"Keepsakes","desc":"Steel wall hanger for your medals.","upgrade":false}
+ ],
+ "enquiries":["Registration and booking assistance","Payment failure or duplicate payment","Ticket confirmation not received","Participant detail correction","T-shirt size change","Category and ticket queries","Group and corporate bookings","Cancellation and refund","Bib collection and event-day logistics","Results and certificates"]
+}
